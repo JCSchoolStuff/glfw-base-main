@@ -10,43 +10,9 @@
 
 using namespace std;
 
-const char *vertexShaderSource = R"(#version 330 core
+const char *vertexShaderSource = load_file("vertex.glsl");
 
-layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec2 aUV;
-layout (location = 2) in vec3 aNormal;
-
-uniform mat4 modelToWorld;
-uniform mat4 worldToCamera;
-uniform mat4 projection;
-uniform mat4 toClippingSpace;
-
-out vec3 pos;
-out vec2 uv;
-out vec3 normal;
-
-void main()
-{
-   gl_Position = toClippingSpace * projection * worldToCamera * modelToWorld * vec4(aPos/2, 1.0);
-   pos = aPos;
-   uv = aUV;
-   normal = aNormal;
-}
-)";
-
-const char *fragmentShaderTealSource = R"(#version 330 core
-
-in vec3 pos;
-in vec2 uv;
-in vec3 normal;
-
-out vec4 FragColor;
-
-void main()
-{
-   FragColor = vec4((pos.x+1)/2, (pos.y+1)/2, 0.0f, 1.0f);
-}
-)";
+const char *fragmentShaderTealSource = load_file("fragment.glsl");
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height)
 {
@@ -135,15 +101,15 @@ int main()
 
     float modelToWorld[] = {
         1, 0, 0, 0, //x
-        0, 1, 0, .5, //y
+        0, 1, 0, 0, //y
         0, 0, 1, -20, //z
         0, 0, 0, 1,  //
     };
 
     float modelToWorld_room[] = {
-        1, 0, 0, 0, //x
-        0, 1, 0, .5, //y
-        0, 0, 1, 0, //z
+        30, 0, 0, 0, //x
+        0, 1, 0, 0, //y
+        0, 0, 30, 0, //z
         0, 0, 0, 1,  //
     };
 
@@ -189,7 +155,6 @@ int main()
     bool last_hover = false;
 
     while (!glfwWindowShouldClose(window)){
-        while (!glfwWindowShouldClose(window)){
         //Game loop
 
         //rotation
@@ -276,7 +241,6 @@ int main()
 
         glfwSwapBuffers(window);
         glfwPollEvents();
-    }
 }
 
     glDeleteVertexArrays(1, &VAO_Triangle);
