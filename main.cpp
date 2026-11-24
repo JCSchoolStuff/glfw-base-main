@@ -5,8 +5,8 @@
 #include <cmath>
 
 #include "file_util.h"
-#include "triangleVerticies.h"
-#include "roomVerticies.h"
+#include "triangleVertices.h"
+#include "roomVertices.h"
 
 using namespace std;
 
@@ -32,7 +32,7 @@ int main()
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 
-    GLFWwindow *window = glfwCreateWindow(800, 600, "CSCI 4620", NULL, NULL);
+    GLFWwindow *window = glfwCreateWindow(640, 480, "CSCI 4620", NULL, NULL);
 
     if (!window)
     {
@@ -73,7 +73,7 @@ int main()
     glGenVertexArrays(1, &VAO_Triangle_room);
     glGenBuffers(1, &VBO_Triangle_room);
     glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(roomVerticies), roomVerticies, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(roomVertices), roomVertices, GL_STATIC_DRAW);
     glBindVertexArray(VAO_Triangle_room);
     //position
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
@@ -94,7 +94,7 @@ int main()
     float farPlane = 100.0f;
 
     float FOV = 45;
-    float radians = FOV/360 * 2 * 3.14f;
+    float radians = FOV/360 * 2 * 3.14159265f;
     float aspectRatio = 800/600.0f;
     float top = nearPlane * tan(radians/2);
     float right = top*aspectRatio;
@@ -145,7 +145,7 @@ int main()
     float camera_x = 0;
     float camera_z = 0;
 
-    float speed = .001f;
+    float speed = .005f;
 
     float rotation = 0;
 
@@ -158,7 +158,7 @@ int main()
         //Game loop
 
         //rotation
-        if(glfwGetWindowAttrib(window, GLFW_HOVERED)){
+        if (glfwGetWindowAttrib(window, GLFW_HOVERED)){
             double x;
             double y;
             glfwGetCursorPos(window, &x, &y);
@@ -172,8 +172,8 @@ int main()
                 
             }
             last_hover = true;
-                mouse_x = x;
-                mouse_y = y;
+            mouse_x = x;
+            mouse_y = y;
         }
         else{
             last_hover = false;
@@ -237,7 +237,7 @@ int main()
         glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingSpace);
 
         glBindVertexArray(VAO_Triangle);
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glDrawArrays(GL_TRIANGLES, 0, 24);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
