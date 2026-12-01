@@ -7,6 +7,7 @@
 #include "file_util.h"
 #include "triangleVertices.h"
 #include "roomVertices.h"
+#include "pyramidVertices.h"
 
 using namespace std;
 
@@ -167,7 +168,7 @@ int main()
                 double delta_x = x- mouse_x;
                 double delta_y = y - mouse_y;
 
-                rotation += delta_x*.01f;
+                rotation -= delta_x*.01f;
             }else{
                 
             }
