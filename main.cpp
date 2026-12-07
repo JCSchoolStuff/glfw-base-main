@@ -77,12 +77,12 @@ int main()
     glEnableVertexAttribArray(2);
 
     //second object
-    unsigned int VAO_Triangle_room, VBO_Triangle_room;
-    glGenVertexArrays(1, &VAO_Triangle_room);
-    glGenBuffers(1, &VBO_Triangle_room);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle_room);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(roomVertices), roomVertices, GL_STATIC_DRAW);
-    glBindVertexArray(VAO_Triangle_room);
+    unsigned int VAO_Triangle_pyramid, VBO_Triangle_pyramid;
+    glGenVertexArrays(1, &VAO_Triangle_pyramid);
+    glGenBuffers(1, &VBO_Triangle_pyramid);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle_pyramid);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(pyramidVertices), pyramidVertices, GL_STATIC_DRAW);
+    glBindVertexArray(VAO_Triangle_pyramid);
     //position
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
     glEnableVertexAttribArray(0);
@@ -114,7 +114,7 @@ int main()
         0, 0, 0, 1,  //
     };
 
-    float modelToWorld_room[] = {
+    float modelToWorld_pyramid[] = {
         30, 0, 0, 0, //x
         0, 1, 0, 0, //y
         0, 0, 30, 0, //z
@@ -262,12 +262,12 @@ int main()
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, gradientTextureID);
 
-        glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld_room);
+        glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld_pyramid);
         glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
         glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
         glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingSpace);
 
-        glBindVertexArray(VAO_Triangle_room);
+        glBindVertexArray(VAO_Triangle_pyramid);
         glDrawArrays(GL_TRIANGLES, 0, 24);
 
         glfwSwapBuffers(window);
