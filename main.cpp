@@ -7,6 +7,7 @@
 #include "file_util.h"
 #include "triangleVertices.h"
 #include "roomVertices.h"
+#include "screenVertices.h"
 #include "pyramidVertices.h"
 
 #define STB_IMAGE_IMPLEMENTATION
@@ -16,8 +17,12 @@
 using namespace std;
 
 const char *vertexShaderSource = load_file("vertex.glsl");
-
 const char *fragmentShaderTealSource = load_file("fragment.glsl");
+
+const char *passthroughVertexShaderSource = load_file("passthroughVertex.glsl");
+const char *backgroundFragmentShaderSource = load_file("backgroundFragment.glsl");
+
+const char *foregroundFragmentShaderSource = load_file("foregroundFragment.glsl");
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height)
 {
@@ -37,7 +42,7 @@ int main()
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 
-    GLFWwindow *window = glfwCreateWindow(640, 480, "CSCI 4620", NULL, NULL);
+    GLFWwindow *window = glfwCreateWindow(1280, 960, "CSCI 4620", NULL, NULL);
 
     if (!window)
     {
@@ -55,9 +60,12 @@ int main()
     }
 
     unsigned int shaderProgramTriangle = compileShaderProgram(vertexShaderSource, fragmentShaderTealSource);
+    unsigned int backgroundShaderProgramTriangle = compileShaderProgram(passthroughVertexShaderSource, backgroundFragmentShaderSource);
+    unsigned int foregroundShaderProgramTriangle = compileShaderProgram(passthroughVertexShaderSource, foregroundFragmentShaderSource);
 
     unsigned int gradientTextureID = load_texture("./images/cxloor.png");
     unsigned int milkTextureID = load_texture("./images/StrawberryMilk.png");
+    unsigned int arrowTextureID = load_texture("./images/whyy.png");
 
     //first object
     unsigned int VAO_Triangle, VBO_Triangle;
@@ -77,12 +85,12 @@ int main()
     glEnableVertexAttribArray(2);
 
     //second object
-    unsigned int VAO_Triangle_pyramid, VBO_Triangle_pyramid;
-    glGenVertexArrays(1, &VAO_Triangle_pyramid);
-    glGenBuffers(1, &VBO_Triangle_pyramid);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle_pyramid);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(pyramidVertices), pyramidVertices, GL_STATIC_DRAW);
-    glBindVertexArray(VAO_Triangle_pyramid);
+    unsigned int VAO_Triangle_room, VBO_Triangle_room;
+    glGenVertexArrays(1, &VAO_Triangle_room);
+    glGenBuffers(1, &VBO_Triangle_room);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle_room);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(roomVertices), roomVertices, GL_STATIC_DRAW);
+    glBindVertexArray(VAO_Triangle_room);
     //position
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
     glEnableVertexAttribArray(0);
@@ -92,6 +100,17 @@ int main()
     //normals
     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)(5*sizeof(float)));
     glEnableVertexAttribArray(2);
+
+    //screen object
+    unsigned int VAO_Triangle_screen, VBO_Triangle_screen;
+    glGenVertexArrays(1, &VAO_Triangle_screen);
+    glGenBuffers(1, &VBO_Triangle_screen);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle_screen);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(screenVertices), screenVertices, GL_STATIC_DRAW);
+    glBindVertexArray(VAO_Triangle_screen);
+    //uvs
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)(0));
+    glEnableVertexAttribArray(0);
     
     int modelToWorldPointer = glGetUniformLocation(shaderProgramTriangle, "modelToWorld");
     int worldToCameraPointer = glGetUniformLocation(shaderProgramTriangle, "worldToCamera");
@@ -114,7 +133,7 @@ int main()
         0, 0, 0, 1,  //
     };
 
-    float modelToWorld_pyramid[] = {
+    float modelToWorld_room[] = {
         30, 0, 0, 0, //x
         0, 1, 0, 0, //y
         0, 0, 30, 0, //z
@@ -162,8 +181,13 @@ int main()
 
     bool last_hover = false;
 
+    double lastTime = glfwGetTime();
+
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
     while (!glfwWindowShouldClose(window)){
         //Game loop
+        //double deltaTime = glfwGetTime() - lastTime;
 
         //rotation
         if (glfwGetWindowAttrib(window, GLFW_HOVERED)){
@@ -174,7 +198,7 @@ int main()
                 //rotation
                 double delta_x = x- mouse_x;
                 double delta_y = y - mouse_y;
-
+                
                 rotation -= delta_x*.01f;
             }else{
                 
@@ -196,6 +220,9 @@ int main()
         camera_forward_z = -c;
         
         //Update
+        if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS){
+            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+        }
         if(glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS){
             camera_x -= camera_right_x*speed;
             camera_z -= camera_right_z*speed;
@@ -224,6 +251,13 @@ int main()
 
         glClearColor(0.f, 0.f, 0.f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        //draw bg
+        glDisable(GL_DEPTH_TEST);
+        glUseProgram(backgroundShaderProgramTriangle);
+        glBindVertexArray(VAO_Triangle_screen);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glEnable(GL_DEPTH_TEST);
         
         //first object
         glUseProgram(shaderProgramTriangle);
@@ -253,22 +287,30 @@ int main()
         glBindVertexArray(VAO_Triangle);
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
-
-
-        
         //second object
         glUseProgram(shaderProgramTriangle);
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, gradientTextureID);
 
-        glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld_pyramid);
+        glUniformMatrix4fv(modelToWorldPointer, 1, GL_TRUE, modelToWorld_room);
         glUniformMatrix4fv(worldToCameraPointer, 1, GL_TRUE, worldToCamera);
         glUniformMatrix4fv(projectionPointer, 1, GL_TRUE, projection);
         glUniformMatrix4fv(toClippingSpacePointer, 1, GL_TRUE, toClippingSpace);
 
-        glBindVertexArray(VAO_Triangle_pyramid);
+        glBindVertexArray(VAO_Triangle_room);
         glDrawArrays(GL_TRIANGLES, 0, 24);
+
+        //draw fg
+        glClear(GL_DEPTH_BUFFER_BIT);
+        glDisable(GL_DEPTH_TEST);
+        glUseProgram(foregroundShaderProgramTriangle);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, arrowTextureID);
+        glBindVertexArray(VAO_Triangle_screen);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glEnable(GL_DEPTH_TEST);
+       
 
         glfwSwapBuffers(window);
         glfwPollEvents();
